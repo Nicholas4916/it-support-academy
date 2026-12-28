@@ -58,3 +58,35 @@ dialog.ops::backdrop{background:#10273c55}
 .ops .inside p{overflow-wrap:anywhere}
 @media(max-width:1150px){.ops .deskgrid{display:block}.ops .conversation{margin-top:12px}}
 
+
+/* Enterprise workstation */
+.ops .startlist{width:min(365px,100%);background:#192937fa;padding:12px;gap:8px;box-shadow:4px -4px 20px #07192d55;grid-template-rows:auto minmax(0,1fr) auto}
+.ops .startlist input{max-width:none;margin:0;width:100%;padding:11px}
+.ops .apphits{display:grid;overflow-y:auto;min-height:0}
+.ops .apphits button{border-left:3px solid #39a5e7;margin:2px 0}
+.ops .apphits button[hidden]{display:none}
+.ops .powerbar{border-top:1px solid #ffffff55;padding-top:6px;display:flex;justify-content:space-between}
+.ops .screen.signin{display:flex;flex-direction:column;justify-content:center;align-items:center;color:white;background:linear-gradient(145deg,#113967,#05659d 65%,#153a65);gap:12px}
+.ops .signin:before{display:none}
+.ops .signin h2{color:white;margin:0}
+.ops .avatar{font:300 50px 'Segoe UI',sans-serif;border-radius:50%;background:#ffffff25;text-align:center;line-height:104px;width:104px;text-transform:uppercase}
+.ops .inside .terminal{height:165px;overflow:auto;overflow-wrap:anywhere;font:13px/1.5 Consolas,monospace}
+.ops .inside .cmd{background:#0d1013}
+.ops .inside pre+p,.ops .inside p:empty{display:none}
+.ops .inside button:hover{background:#ddeffd;color:#16385b}
+.ops .inside .scroll{max-height:none}
+.ops .inside form{padding:8px}
+.ops .inside input,.ops .inside select{max-width:100%}
+.ops .shortcuts button{font-size:12px}
+.ops .task button{min-width:max-content}
+.ops .screen .task{background:#101922}
+.ops .screen .task button:first-child{font-size:15px}
+.ops .screen .task button:last-child{margin-left:auto}
+.ops .conversation input{max-width:100%}
+.ops .deskgrid>div:first-child{min-width:0}
+.ops .inside .chosen{background:#1262a0}
+.ops .inside .chosen:hover{color:white;background:#0f507f}
+.ops .inside textarea{min-height:110px}
+.ops .inside .scroll table{font-size:13px}
+.ops .inside .scroll button{padding:5px}
+
