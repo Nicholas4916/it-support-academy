@@ -24,13 +24,31 @@ function caseTest(i){
  case 2:app('Settings');fill('dns','auto');click('Apply adapter settings');break
  case 3:app('Services');click('Start Print Spooler');app('Control Panel');click('Print test page');break
  case 4:app('Device Manager');click('Enable device');click('Test camera');break
- case 5:app('Services');click('Start Windows Update');app('Windows Update');click('Install KB-LAB-12');app('Restart PC');break
- case 6:app('Task Manager');click('Disable Editor');app('Restart PC');break
+ case 5:app('Services');click('Start Windows Update');app('Windows Update');click('Install KB-LAB-12');app('Restart PC');click('Ask employee to sign in');break
+ case 6:app('Task Manager');click('Disable Editor');app('Restart PC');click('Ask employee to sign in');break
  case 7:app('Settings');get('dhcp').click();click('Apply adapter settings');break
  case 8:app('Security');fill('rule','Allow');click('Save firewall policy');app('Intranet');click('Open payroll portal');break
  case 9:props(user);click('Reset Password…');fill('password','DemoOnly123!');fill('confirm','DemoOnly123!');click('Reset password');props(user);fill('password','DemoOnly123!');fill('next','TestOnly456!');fill('confirm','TestOnly456!');click('Sign in');click('Workplace');break
  case 10:props('WS-011');get('joined').click();click('Apply');click('Workplace');break
  case 11:click('Group Policy');click('Unlink');click('Workplace');break
+ case 12:props(user);click('Apply membership');click('Workplace');app('This PC');fill('path','\\\\files\\Finance');click('Map network drive');app('Restart PC');click('Ask employee to sign in');break
+ case 13:app('Services');fill('service','audio');click('Apply startup type');app('Restart PC');click('Ask employee to sign in');app('Control Panel');click('Test audio');break
+ case 14:app('Device Manager');fill('driver','Stable');click('Install driver');app('Restart PC');click('Ask employee to sign in');break
+ case 15:app('This PC');click('Recycle Bin');click('Restore Handover.txt');break
+ case 16:app('This PC');click('Downloads');fill('op','move');fill('dest','Documents');click('Apply file action');click('Documents');fill('name','Report.txt');fill('op','rename');fill('next','Intake.txt');click('Apply file action');break
+ case 17:app('Device Manager');click('Enable scanner');app('Services');click('Start Windows Image Acquisition');app('Device Manager');click('Test scan');break
+ case 18:app('Control Panel');click('Cancel Draft.pdf');click('Print test page');break
+ case 19:app('Task Manager');click('End Browser');click('Run new task');break
+ case 20:{
+ click('⌕ Search')
+ const search=main.querySelector('input[type=search]')
+ search.value='cmd';search.dispatchEvent(new Event('input'))
+ search.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))
+ fill('cmd','ipconfig');click('Run')
+ if(!main.querySelector('.terminal').textContent.includes('disconnected'))throw Error('CMD adapter check')
+ click('×');app('Device Manager');click('Enable Ethernet');app('Settings');fill('dns','auto');click('Apply adapter settings');break
+ }
+ case 21:app('Services');click('Apply startup type');app('Shut down');click('Power on');click('Ask employee to sign in');app('Control Panel');click('Print test page');break
  }
  click('Request retest');fill('notes','Test case '+i+' · verified outcome after repair in browser.');click('Resolve ticket')
  if(scores.length!==i+1)throw Error(subject+' '+main.querySelector('output').textContent)
@@ -39,7 +57,7 @@ function caseTest(i){
 try{
  enterprise(main,key,h=>scores.push(h))
  click('Open RSAT');fill('code',[...main.querySelectorAll('dialog label')].at(-1).textContent.split(' ').at(-1));click('Sign in')
- for(let i=0;i<12;i++)caseTest(i)
+ for(let i=0;i<22;i++)caseTest(i)
  log('FINISHED')
 }catch(err){log('FAILED '+err+' '+err.stack)}
 finally{localStorage.removeItem(key)}
