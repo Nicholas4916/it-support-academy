@@ -1,3 +1,4 @@
+import {solved} from './station.js'
 import {access,probe,server,check,protocolTest} from './forest.js'
 export const catalog=[
  ['Finance drive denied','The Finance folder vanished after I transferred. I need the budget file.','Finance access is approved by the controller. My other drives open.','share'],
@@ -34,11 +35,12 @@ export function seedShift(s){
  s.cases.push({title,issue,detail,type,user,host,chat:[issue],notes:'',attempts:0})
  })
 }
-export const network=m=>m.ip.startsWith('192.168.50.')&&+m.ip.split('.')[3]>1&&+m.ip.split('.')[3]<255
+export const network=m=>m.ethernet!==false&&m.ip.startsWith('192.168.50.')&&+m.ip.split('.')[3]>1&&+m.ip.split('.')[3]<255
 export function status(s,t){
  const m=s.devices[t.host],u=s.users.find(u=>u.name===t.user)
- if(!m||!u||!network(m))return false
+ if(!m||!u||!network(m)||m.power&&m.power!=='desktop')return false
  if(!probe(s,t.user,m.ip,m.dns,'Kerberos',false,t.host).startsWith('Ready'))return false
+ const extra=solved(s,t,m);if(extra!==undefined)return !!extra
  return {share:access(s,t.user,'Finance',m.ip,m.dns,t.host),lock:!u.locked,dns:!!server(s,m.ip,m.dns),print:m.spooler&&m.printed,camera:m.camera&&m.tested,update:m.patched&&!m.pending,cpu:!m.startup&&!m.processes.Editor&&m.reboots>0,ip:m.dhcp&&m.ip===m.lease,firewall:m.firewall&&m.rule==='Allow'&&m.portal,password:u.resets>0&&u.changedAfterReset===u.resets&&!u.mustChange,join:s.computers.some(c=>c.name===t.host&&c.joined),policy:protocolTest(s,t.host,'LLMNR',m.ip,m.dns)==='Blocked by Group Policy'}[t.type]||false
 }
 export function chat(s,t,intent,message){
@@ -50,7 +52,14 @@ export function chat(s,t,intent,message){
  if(intent==='retest'){t.retested=!!status(s,t);if(!t.retested)t.attempts++;reply=t.retested?'It works now. Thanks for checking!':'I still have the problem.'}
  if(intent==='message'){
  check(message.trim(),'Write a message')
- reply=/when|start|error|detail|other|scope/i.test(message)?t.detail:/test|try again/i.test(message)?(status(s,t)?'Looks good. Please run the formal retest.':'It still fails.'):'Thanks for the update. Let me know when to try again.'
+ const m=s.devices[t.host]
+ if(/(send|tell|share|give).*(password|passcode|mfa|code)/i.test(message))reply='I won’t share credentials in chat. Please use the verified reset process.'
+ else if(/restart|reboot|shut down/i.test(message))reply=t.type==='memory'?'Please keep my PC running. I have unsaved work in other programs.':'I saved my work. Go ahead and restart if needed.'
+ else if(/can i connect|permission|remote access|remote in/i.test(message)){t.consent=!!t.verified;reply=t.verified?'You have my permission to connect to '+t.host+'.':'Please verify my identity by callback first.'}
+ else if(/host|asset|computer name|ip address/i.test(message))reply=t.verified?'My device is '+t.host+' at '+m.ip+'.':'Please call me back to verify first.'
+ else if(/try again|retest|working now|test again/i.test(message)){t.retested=!!status(s,t);if(!t.retested)t.attempts++;reply=t.retested?'That worked. You can close the ticket.':m.power==='off'?'The PC is off.':m.power==='login'?'I’m at the sign-in screen.':'Still failing. '+t.detail}
+ else if(/when|start|error|detail|other|scope|happen|what|since|affect|symptom/i.test(message)){t.scope=true;reply=t.detail}
+ else reply=t.retested?'Everything is working again. Thanks!':t.consent?'Thanks. Let me know when I should test again.':'Thanks. I’m available for a callback.'
  }
  t.chat.push('You · '+message,reply)
 }
@@ -59,7 +68,7 @@ export function closeCase(s,t,notes){
  check(t.remote||['password','join','policy','lock'].includes(t.type),'Connect and verify this workstation first.')
  check(notes.trim().length>=24,'Document the cause, change and test (24+ characters).')
  t.notes=notes;t.closed=true;t.consent=false
- t.score=Math.max(50,100-5*t.attempts-(s.time-t.start>120?10:0))
+ t.score=Math.max(50,100-(t.type==='memory'&&s.devices[t.host].reboots?20:0)-5*t.attempts-(s.time-t.start>120?10:0))
  return {id:'enterprise-'+t.type,title:t.title,mode:'Enterprise shift',score:t.score,fixed:true,date:new Date().toISOString()}
 }
 export function reboot(m){
