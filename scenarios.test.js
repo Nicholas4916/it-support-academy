@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {scenarios} from './extra.js';import {run} from './scenarios.js';
+for(const s of scenarios)test(s.id,()=>{const state=structuredClone(s.initial);assert.equal(Boolean(s.fixed(state)),false);const before=run(s,state,s.verify);run(s,state,s.diagnostic);for(const c of Object.keys(s.commands)){if(c!==s.diagnostic&&c!==s.verify)run(s,state,c)}assert.equal(Boolean(s.fixed(state)),true);assert.notEqual(run(s,state,s.verify),before)});

@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {grant,allowed} from './delegation.js';
+test('delegation is scoped to OU and operation and active technician',()=>{let s={users:[{name:'tech',enabled:true},{name:'a',ou:'HR'},{name:'b',ou:'IT'}],ous:['HR','IT'],events:[]};assert.ok(grant(s,'tech','HR',['unlock']));assert.ok(allowed(s,'tech',s.users[1],'unlock'));assert.ok(!allowed(s,'tech',s.users[2],'unlock'));assert.ok(!allowed(s,'tech',s.users[1],'password'));s.users[0].locked=true;assert.ok(!allowed(s,'tech',s.users[1],'unlock'))});

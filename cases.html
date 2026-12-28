@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><title>Enterprise shift regression suite</title><link rel="stylesheet" href="style.css"><pre id="results">Starting</pre><main></main>
+<script type="module">
+import {enterprise} from './console.js'
+const main=document.querySelector('main'),key='academy-qa-'+Date.now(),log=x=>document.querySelector('#results').textContent+='\n'+x
+let scores=[]
+function click(text,part=false){
+ let el=[...main.querySelectorAll('button')].reverse().find(b=>part?b.textContent.endsWith(text):b.textContent.trim()===text)
+ if(!el)throw Error('Missing '+text+' '+main.querySelector('output')?.textContent)
+ el.click()
+}
+const get=k=>[...main.querySelectorAll('[name="'+k+'"]')].at(-1)
+const fill=(k,v)=>get(k).value=v
+function props(name){click('Directory');click(name)}
+function app(title){click('⊞ Start');click(title,true)}
+function caseTest(i){
+ click('Workplace');get('ticket').selectedIndex=i;click('Open ticket')
+ const subject=main.querySelector('h3').textContent
+ click('Verify callback');click('Ask for details');click('Request remote access')
+ fill('host','WS-'+String(i+1).padStart(3,'0'));click('Connect')
+ const user=main.querySelector('.conversation b').textContent.split(' ')[0]
+ switch(i){
+ case 0:props(user);click('Apply membership');click('Workplace');click('▤ This PC');click('Finance',true);break
+ case 1:props(user);click('Unlock account');click('Workplace');break
+ case 2:app('Settings');fill('dns','auto');click('Apply adapter settings');break
+ case 3:app('Services');click('Start Print Spooler');app('Control Panel');click('Print test page');break
+ case 4:app('Device Manager');click('Enable device');click('Test camera');break
+ case 5:app('Services');click('Start Windows Update');app('Windows Update');click('Install KB-LAB-12');app('Restart PC');break
+ case 6:app('Task Manager');click('Disable Editor');app('Restart PC');break
+ case 7:app('Settings');get('dhcp').click();click('Apply adapter settings');break
+ case 8:app('Security');fill('rule','Allow');click('Save firewall policy');app('Intranet');click('Open payroll portal');break
+ case 9:props(user);click('Reset Password…');fill('password','DemoOnly123!');fill('confirm','DemoOnly123!');click('Reset password');props(user);fill('password','DemoOnly123!');fill('next','TestOnly456!');fill('confirm','TestOnly456!');click('Sign in');click('Workplace');break
+ case 10:props('WS-011');get('joined').click();click('Apply');click('Workplace');break
+ case 11:click('Group Policy');click('Unlink');click('Workplace');break
+ }
+ click('Request retest');fill('notes','Test case '+i+' · verified outcome after repair in browser.');click('Resolve ticket')
+ if(scores.length!==i+1)throw Error(subject+' '+main.querySelector('output').textContent)
+ log('PASS '+subject)
+}
+try{
+ enterprise(main,key,h=>scores.push(h))
+ click('Open RSAT');fill('code',[...main.querySelectorAll('dialog label')].at(-1).textContent.split(' ').at(-1));click('Sign in')
+ for(let i=0;i<12;i++)caseTest(i)
+ log('FINISHED')
+}catch(err){log('FAILED '+err+' '+err.stack)}
+finally{localStorage.removeItem(key)}
+</script>
